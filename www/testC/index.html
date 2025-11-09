@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>域名 C - testC.poi-t.cn (最内层)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 10px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        .container {
+            max-width: 100%;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            backdrop-filter: blur(10px);
+        }
+        .content {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 10px;
+        }
+        .info {
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            backdrop-filter: blur(10px);
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        .test-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .log {
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 10px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        .status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            margin-bottom: 10px;
+        }
+        .status-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 8px;
+            border-radius: 3px;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h3>🎯 域名 C - testC.poi-t.cn</h3>
+            <p>这是最内层页面</p>
+            <p><strong>当前域名:</strong> <span id="currentDomain"></span></p>
+        </div>
+
+        <div class="status">
+            <div class="status-item">
+                <span>📍 层级: 最内层</span>
+            </div>
+            <div class="status-item">
+                <span>🔗 嵌套深度: 3</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <h4>🎯 最内层功能</h4>
+            <p>A → B → <span style="background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 3px;">C (当前)</span></p>
+            <p>测试最深层的跨域通信和数据传递</p>
+        </div>
+
+        <div class="info">
+            <h5>📋 测试项目</h5>
+            <ul style="margin: 5px 0; padding-left: 20px; font-size: 11px;">
+                <li>接收来自上层页面的消息</li>
+                <li>向上层页面发送响应</li>
+                <li>测试跨域访问限制</li>
+                <li>验证 PostMessage 通信</li>
+            </ul>
+        </div>
+
+        <div class="test-buttons">
+            <button onclick="testAccess()">🔍 测试访问权限</button>
+            <button onclick="sendToParent()">⬆️ 发送给上层</button>
+            <button onclick="sendToTop()">🔝 发送给顶层</button>
+            <button onclick="clearLog()">🗑️ 清空日志</button>
+        </div>
+
+        <div class="log" id="log">
+            <div>📝 最内层日志:</div>
+        </div>
+    </div>
+
+    <script>
+        // 显示当前域名
+        document.getElementById('currentDomain').textContent = window.location.hostname;
+
+        // 日志函数
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        // 清空日志
+        function clearLog() {
+            document.getElementById('log').innerHTML = '<div>📝 最内层日志:</div>';
+        }
+
+        // 测试访问权限
+        function testAccess() {
+            log('🔍 开始测试最内层访问权限...');
+            
+            try {
+                log(`📍 当前页面域名: ${window.location.hostname}`);
+                
+                // 测试访问直接父窗口 (testB.poi-t.cn)
+                try {
+                    const parentOrigin = window.parent.location.hostname;
+                    log(`✅ 成功访问直接父窗口域名: ${parentOrigin}`);
+                } catch (e) {
+                    log(`❌ 无法访问直接父窗口: ${e.message}`);
+                }
+                
+                // 测试访问顶层窗口 (testA.poi-t.cn)
+                try {
+                    const topOrigin = window.top.location.hostname;
+                    log(`✅ 成功访问顶层窗口域名: ${topOrigin}`);
+                } catch (e) {
+                    log(`❌ 无法访问顶层窗口: ${e.message}`);
+                }
+                
+                // 测试窗口层级关系
+                log(`📊 窗口层级信息:`);
+                log(`   - window === window.parent: ${window === window.parent}`);
+                log(`   - window === window.top: ${window === window.top}`);
+                log(`   - window.parent === window.top: ${window.parent === window.top}`);
+                
+            } catch (e) {
+                log(`❌ 测试失败: ${e.message}`);
+            }
+        }
+
+        // 发送消息给直接父页面 (testB.poi-t.cn)
+        function sendToParent() {
+            log('⬆️ 发送消息给直接父页面...');
+            
+            const message = {
+                type: 'response',
+                from: 'testC.poi-t.cn',
+                to: 'parent',
+                timestamp: Date.now(),
+                data: 'Hello from Domain C (innermost layer)!',
+                layer: 'innermost'
+            };
+            
+            try {
+                window.parent.postMessage(message, 'http://localhost:8081');
+                log('✅ 向直接父页面发送 PostMessage 成功');
+                log(`📤 发送消息: ${JSON.stringify(message)}`);
+            } catch (e) {
+                log(`❌ 向直接父页面发送 PostMessage 失败: ${e.message}`);
+            }
+        }
+
+        // 发送消息给顶层页面 (testA.poi-t.cn)
+        function sendToTop() {
+            log('🔝 发送消息给顶层页面...');
+            
+            const message = {
+                type: 'response',
+                from: 'testC.poi-t.cn',
+                to: 'top',
+                timestamp: Date.now(),
+                data: 'Hello from Domain C to top level!',
+                layer: 'innermost',
+                path: 'C -> B -> A'
+            };
+            
+            try {
+                // 注意：这里我们发送给顶层，但实际上会被中间层拦截和转发
+                window.top.postMessage(message, 'http://localhost:8080');
+                log('✅ 向顶层页面发送 PostMessage 成功');
+                log(`📤 发送消息: ${JSON.stringify(message)}`);
+            } catch (e) {
+                log(`❌ 向顶层页面发送 PostMessage 失败: ${e.message}`);
+            }
+        }
+
+        // 监听来自上层页面的消息
+        window.addEventListener('message', function(event) {
+            log(`📥 收到消息 from ${event.origin}:`);
+            log(`📄 消息内容: ${JSON.stringify(event.data)}`);
+            
+            // 自动回复收到的消息
+            if (event.data.type === 'greeting') {
+                log('🔄 自动回复消息...');
+                
+                const replyMessage = {
+                    type: 'auto_reply',
+                    from: 'testC.poi-t.cn',
+                    to: event.data.from || 'unknown',
+                    timestamp: Date.now(),
+                    data: `Auto reply from Domain C to ${event.data.from}`,
+                    original_message: event.data,
+                    layer: 'innermost'
+                };
+                
+                // 根据消息来源决定回复目标
+                let targetOrigin = event.origin;
+                if (event.data.forwarded_by) {
+                    // 如果是转发的消息，回复给转发者
+                    // 根据转发者设置正确的端口
+                    if (event.data.forwarded_by === 'testB.poi-t.cn') {
+                        targetOrigin = 'http://localhost:8081';
+                    } else if (event.data.forwarded_by === 'testA.poi-t.cn') {
+                        targetOrigin = 'http://localhost:8080';
+                    }
+                }
+                
+                try {
+                    event.source.postMessage(replyMessage, targetOrigin);
+                    log(`✅ 自动回复发送成功 to ${targetOrigin}`);
+                } catch (e) {
+                    log(`❌ 自动回复发送失败: ${e.message}`);
+                }
+            }
+        });
+
+        // 页面加载完成后的初始化
+        window.addEventListener('load', function() {
+            log('🚀 最内层页面加载完成');
+            log(`📍 当前域名: ${window.location.hostname}`);
+            log(`📍 窗口层级: ${window === window.top ? '顶层' : '嵌套层'}`);
+            
+            // 延迟执行访问测试
+            setTimeout(() => {
+                testAccess();
+            }, 500);
+            
+            // 延迟向上层发送加载完成通知
+            setTimeout(() => {
+                sendToParent();
+            }, 1000);
+        });
+
+        // 定期发送心跳消息（用于测试持续通信）
+        setInterval(() => {
+            const heartbeat = {
+                type: 'heartbeat',
+                from: 'testC.poi-t.cn',
+                timestamp: Date.now(),
+                data: 'Heartbeat from innermost layer'
+            };
+            
+            try {
+                window.parent.postMessage(heartbeat, 'http://localhost:8081');
+            } catch (e) {
+                // 静默处理心跳错误
+            }
+        }, 30000); // 每30秒发送一次心跳
+    </script>
+</body>
+</html>

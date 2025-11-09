@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>域名 B - testB.poi-t.cn (中间层)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        .container {
+            max-width: 100%;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+        .iframe-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+        iframe {
+            width: 100%;
+            height: 400px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+        }
+        .info {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            backdrop-filter: blur(10px);
+            font-size: 14px;
+        }
+        .test-buttons {
+            margin-top: 15px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .log {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 11px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>🔗 域名 B - testB.poi-t.cn</h2>
+            <p>这是中间层页面，嵌套了域名 C 的页面</p>
+            <p><strong>当前域名:</strong> <span id="currentDomain"></span></p>
+        </div>
+
+        <div class="iframe-container">
+            <h3>📦 嵌套的 iframe (域名 C)</h3>
+            <iframe 
+                id="iframeC" 
+                src="http://localhost:8082" 
+                frameborder="0">
+            </iframe>
+        </div>
+
+        <div class="info">
+            <h4>📋 中间层信息</h4>
+            <p><strong>位置:</strong> A → <span style="background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 3px;">B (当前)</span> → C</p>
+            <p><strong>功能:</strong> 转发消息，测试多层嵌套跨域</p>
+        </div>
+
+        <div class="test-buttons">
+            <button onclick="testCommunication()">🔄 测试通信</button>
+            <button onclick="sendToParent()">⬆️ 发送给父页面</button>
+            <button onclick="sendToChild()">⬇️ 发送给子页面</button>
+            <button onclick="clearLog()">🗑️ 清空日志</button>
+        </div>
+
+        <div class="log" id="log">
+            <div>📝 中间层日志:</div>
+        </div>
+    </div>
+
+    <script>
+        // 显示当前域名
+        document.getElementById('currentDomain').textContent = window.location.hostname;
+
+        // 日志函数
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        // 清空日志
+        function clearLog() {
+            document.getElementById('log').innerHTML = '<div>📝 中间层日志:</div>';
+        }
+
+        // 测试跨域通信
+        function testCommunication() {
+            log('🔄 开始测试中间层跨域通信...');
+            
+            try {
+                const iframe = document.getElementById('iframeC');
+                log(`📍 子 iframe src: ${iframe.src}`);
+                log(`📍 当前页面域名: ${window.location.hostname}`);
+                
+                // 测试访问父窗口
+                try {
+                    const parentOrigin = window.parent.location.hostname;
+                    log(`✅ 成功访问父窗口域名: ${parentOrigin}`);
+                } catch (e) {
+                    log(`❌ 无法访问父窗口: ${e.message}`);
+                }
+                
+                // 测试访问子 iframe
+                try {
+                    const childWindow = iframe.contentWindow;
+                    log('✅ 成功获取子 iframe.contentWindow');
+                    
+                    try {
+                        const childDoc = childWindow.document;
+                        log('✅ 成功访问子 iframe.contentWindow.document');
+                        log(`📄 子 iframe 文档标题: ${childDoc.title}`);
+                    } catch (e) {
+                        log(`❌ 无法访问子 iframe.contentWindow.document: ${e.message}`);
+                    }
+                } catch (e) {
+                    log(`❌ 无法获取子 iframe.contentWindow: ${e.message}`);
+                }
+            } catch (e) {
+                log(`❌ 测试失败: ${e.message}`);
+            }
+        }
+
+        // 发送消息给父页面
+        function sendToParent() {
+            log('⬆️ 发送消息给父页面...');
+            
+            const message = {
+                type: 'response',
+                from: 'testB.poi-t.cn',
+                to: 'parent',
+                timestamp: Date.now(),
+                data: 'Hello from Domain B (middle layer)!'
+            };
+            
+            try {
+                window.parent.postMessage(message, 'http://localhost:8080');
+                log('✅ 向父页面发送 PostMessage 成功');
+                log(`📤 发送消息: ${JSON.stringify(message)}`);
+            } catch (e) {
+                log(`❌ 向父页面发送 PostMessage 失败: ${e.message}`);
+            }
+        }
+
+        // 发送消息给子页面
+        function sendToChild() {
+            log('⬇️ 发送消息给子页面...');
+            
+            const iframe = document.getElementById('iframeC');
+            const message = {
+                type: 'greeting',
+                from: 'testB.poi-t.cn',
+                to: 'child',
+                timestamp: Date.now(),
+                data: 'Hello from Domain B to Domain C!'
+            };
+            
+            try {
+                iframe.contentWindow.postMessage(message, 'http://localhost:8082');
+                log('✅ 向子页面发送 PostMessage 成功');
+                log(`📤 发送消息: ${JSON.stringify(message)}`);
+            } catch (e) {
+                log(`❌ 向子页面发送 PostMessage 失败: ${e.message}`);
+            }
+        }
+
+        // 监听来自父页面和子页面的消息
+        window.addEventListener('message', function(event) {
+            log(`📥 收到消息 from ${event.origin}:`);
+            log(`📄 消息内容: ${JSON.stringify(event.data)}`);
+            
+            // 转发消息（中间层功能）
+            if (event.data.type === 'greeting' && event.origin === 'http://localhost:8080') {
+                log('🔄 转发消息给子页面...');
+                const forwardMessage = {
+                    ...event.data,
+                    forwarded_by: 'testB.poi-t.cn',
+                    original_from: event.data.from
+                };
+                
+                const iframe = document.getElementById('iframeC');
+                try {
+                    iframe.contentWindow.postMessage(forwardMessage, 'http://localhost:8082');
+                    log('✅ 消息转发成功');
+                } catch (e) {
+                    log(`❌ 消息转发失败: ${e.message}`);
+                }
+            }
+            
+            // 如果收到来自子页面的消息，转发给父页面
+            if (event.origin === 'http://localhost:8082') {
+                log('🔄 转发子页面消息给父页面...');
+                const forwardMessage = {
+                    ...event.data,
+                    forwarded_by: 'testB.poi-t.cn',
+                    original_from: event.data.from
+                };
+                
+                try {
+                    window.parent.postMessage(forwardMessage, 'http://localhost:8080');
+                    log('✅ 向父页面转发消息成功');
+                } catch (e) {
+                    log(`❌ 向父页面转发消息失败: ${e.message}`);
+                }
+            }
+        });
+
+        // 页面加载完成后的初始化
+        window.addEventListener('load', function() {
+            log('🚀 中间层页面加载完成');
+            log(`📍 当前域名: ${window.location.hostname}`);
+            log(`📍 父页面存在: ${window.parent !== window}`);
+            
+            // 等待子 iframe 加载
+            const iframe = document.getElementById('iframeC');
+            iframe.addEventListener('load', function() {
+                log('📦 子 iframe C 加载完成');
+            });
+            
+            iframe.addEventListener('error', function() {
+                log('❌ 子 iframe C 加载失败');
+            });
+            
+            // 通知父页面中间层已加载
+            setTimeout(() => {
+                sendToParent();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>域名 A - testA.poi-t.cn (最外层)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .iframe-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        iframe {
+            width: 100%;
+            height: 600px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+        }
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+        .test-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .log {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌐 域名 A - testA.poi-t.cn</h1>
+            <p>这是最外层页面，嵌套了域名 B 的页面</p>
+            <p><strong>当前域名:</strong> <span id="currentDomain"></span></p>
+        </div>
+
+        <div class="iframe-container">
+            <h2>📦 嵌套的 iframe (域名 B)</h2>
+            <iframe 
+                id="iframeB" 
+                src="http://localhost:8081" 
+                frameborder="0">
+            </iframe>
+        </div>
+
+        <div class="info">
+            <h3>📋 测试信息</h3>
+            <p><strong>嵌套结构:</strong> A (testA.poi-t.cn) → B (testB.poi-t.cn) → C (testC.poi-t.cn)</p>
+            <p><strong>主域名:</strong> poi-t.cn (相同)</p>
+            <p><strong>子域名:</strong> testA, testB, testC (不同)</p>
+        </div>
+
+        <div class="test-buttons">
+            <button onclick="testCommunication()">🔄 测试跨域通信</button>
+            <button onclick="testPostMessage()">📨 发送 PostMessage</button>
+            <button onclick="clearLog()">🗑️ 清空日志</button>
+        </div>
+
+        <div class="log" id="log">
+            <div>📝 测试日志:</div>
+        </div>
+    </div>
+
+    <script>
+        // 显示当前域名
+        document.getElementById('currentDomain').textContent = window.location.hostname;
+
+        // 日志函数
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        // 清空日志
+        function clearLog() {
+            document.getElementById('log').innerHTML = '<div>📝 测试日志:</div>';
+        }
+
+        // 测试跨域通信
+        function testCommunication() {
+            log('🔄 开始测试跨域通信...');
+            
+            try {
+                const iframe = document.getElementById('iframeB');
+                log(`📍 iframe src: ${iframe.src}`);
+                log(`📍 当前页面域名: ${window.location.hostname}`);
+                
+                // 尝试访问 iframe 的 contentWindow
+                try {
+                    const iframeWindow = iframe.contentWindow;
+                    log('✅ 成功获取 iframe.contentWindow');
+                    
+                    // 尝试访问 iframe 的 document
+                    try {
+                        const iframeDoc = iframeWindow.document;
+                        log('✅ 成功访问 iframe.contentWindow.document');
+                        log(`📄 iframe 文档标题: ${iframeDoc.title}`);
+                    } catch (e) {
+                        log(`❌ 无法访问 iframe.contentWindow.document: ${e.message}`);
+                    }
+                } catch (e) {
+                    log(`❌ 无法获取 iframe.contentWindow: ${e.message}`);
+                }
+            } catch (e) {
+                log(`❌ 测试失败: ${e.message}`);
+            }
+        }
+
+        // 测试 PostMessage 通信
+        function testPostMessage() {
+            log('📨 测试 PostMessage 通信...');
+            
+            const iframe = document.getElementById('iframeB');
+            const message = {
+                type: 'greeting',
+                from: 'testA.poi-t.cn',
+                timestamp: Date.now(),
+                data: 'Hello from Domain A!'
+            };
+            
+            try {
+                iframe.contentWindow.postMessage(message, 'http://localhost:8081');
+                log('✅ PostMessage 发送成功');
+                log(`📤 发送消息: ${JSON.stringify(message)}`);
+            } catch (e) {
+                log(`❌ PostMessage 发送失败: ${e.message}`);
+            }
+        }
+
+        // 监听来自 iframe 的消息
+        window.addEventListener('message', function(event) {
+            log(`📥 收到消息 from ${event.origin}:`);
+            log(`📄 消息内容: ${JSON.stringify(event.data)}`);
+        });
+
+        // 页面加载完成后的初始化
+        window.addEventListener('load', function() {
+            log('🚀 页面加载完成');
+            log(`📍 当前域名: ${window.location.hostname}`);
+            
+            // 等待 iframe 加载
+            const iframe = document.getElementById('iframeB');
+            iframe.addEventListener('load', function() {
+                log('📦 iframe B 加载完成');
+            });
+            
+            iframe.addEventListener('error', function() {
+                log('❌ iframe B 加载失败');
+            });
+        });
+    </script>
+</body>
+</html>
